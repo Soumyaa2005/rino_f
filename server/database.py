@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Optional, overload
 
 from sqlalchemy import (
     JSON,
@@ -29,6 +29,10 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+@overload
+def as_utc(dt: datetime) -> datetime: ...
+@overload
+def as_utc(dt: None) -> None: ...
 def as_utc(dt: Optional[datetime]) -> Optional[datetime]:
     """SQLite hands back naive datetimes; treat them as UTC."""
     if dt is not None and dt.tzinfo is None:

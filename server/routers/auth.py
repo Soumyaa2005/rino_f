@@ -132,3 +132,18 @@ def change_password(body: ChangePasswordIn,
     user.password_hash = hash_password(body.new_password)
     db.commit()
     return {"message": "Password changed successfully"}
+
+@router.post("/change-password")
+def change_password1(body: ChangePasswordIn, 
+                    token: AuthToken = Depends(get_current_token),
+                    db: Session = Depends(get_db)):
+    """Change the password for the current user."""
+    user = token.user
+    if not verify_password(body.old_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Invalid old password")
+    if body.old_password == body.new_password:
+        raise HTTPException(status_code=400, detail="New password must be different from old password")
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+    return {"message": "Password changed successfully"}
+
